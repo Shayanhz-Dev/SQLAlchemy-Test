@@ -1,7 +1,7 @@
 from decimal import Decimal
 from datetime import datetime
 from sqlalchemy import String, DateTime, func, Numeric
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
 class base(DeclarativeBase):
     pass
@@ -15,7 +15,7 @@ class order(base):
     create_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True, server_default=func.now())
     )
-class wallet(base):
+class Wallet(base):
     __tablename__ = "wallet"
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int | None] = mapped_column(unique=True)
@@ -23,3 +23,10 @@ class wallet(base):
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     updated_at: Mapped[datetime | None] = mapped_column(
     DateTime(timezone=True), server_default=func.now())
+
+with Session(engine) as Session:
+    new_wallet = Wallet(user_id=101, currency="USD")
+    session.add(new_wallet)
+    session.flush()
+    print(f"Created wallet ID inside tx: {new_wallet.id}")
+    session.commit()
