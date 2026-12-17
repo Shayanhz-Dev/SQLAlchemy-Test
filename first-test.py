@@ -30,3 +30,19 @@ with Session(engine) as Session:
     session.flush()
     print(f"Created wallet ID inside tx: {new_wallet.id}")
     session.commit()
+
+def place_order(session: Session, user_id: int, amount: Decimal):
+    order = Order(user_id=user_id, total=amount)
+    session.add(order)
+    session.flush()
+    print(f"new order ID inside tx: {order.id}, note: {order.notes}")
+    
+    log = OrderLog(order_id=order.id, message="Order created")
+    session.add(log)
+    
+    wallet = session.query(Wallet).filter_by(user_id=user_id).one()
+    wallet.balance -= amount
+    if wallet.balance < 0:
+        raise ValueError("Insufficient funds!")
+        
+    session.commit()
