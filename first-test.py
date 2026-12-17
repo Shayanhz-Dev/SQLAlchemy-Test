@@ -36,7 +36,7 @@ def place_order(session: Session, user_id: int, amount: Decimal):
     session.add(order)
     session.flush()
     print(f"new order ID inside tx: {order.id}, note: {order.notes}")
-    
+
     log = OrderLog(order_id=order.id, message="Order created")
     session.add(log)
     
@@ -46,3 +46,13 @@ def place_order(session: Session, user_id: int, amount: Decimal):
         raise ValueError("Insufficient funds!")
         
     session.commit()
+    
+# Select one record
+
+stmt = select(Wallet).where(Wallet.user_id == user_id)
+wallet = session.scalars(stmt).one()
+
+# Select all records
+
+stmt_all = select(Order).where(Order.user_id == user_id)
+order = session.scalars(stmt_all).all()
