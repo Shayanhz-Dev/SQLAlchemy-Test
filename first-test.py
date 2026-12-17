@@ -6,7 +6,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 class base(DeclarativeBase):
     pass
 
-class order(base):
+class Order(base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -29,4 +29,10 @@ with Session(engine) as Session:
     session.add(new_wallet)
     session.flush()
     print(f"Created wallet ID inside tx: {new_wallet.id}")
+    session.commit()
+
+    mew_order = Order(tracking_code="xkrrr2sql", notes="laptop elitebook")
+    session.add(new_order)
+    session.flush()
+    print(f"new order ID inside tx: {new_order.id}, note: {new_order.notes}")
     session.commit()
