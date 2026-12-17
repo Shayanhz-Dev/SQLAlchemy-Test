@@ -30,9 +30,3 @@ with Session(engine) as Session:
     session.flush()
     print(f"Created wallet ID inside tx: {new_wallet.id}")
     session.commit()
-
-    mew_order = Order(tracking_code="xkrrr2sql", notes="laptop elitebook")
-    session.add(new_order)
-    session.flush()
-    print(f"new order ID inside tx: {new_order.id}, note: {new_order.notes}")
-    session.commit()
