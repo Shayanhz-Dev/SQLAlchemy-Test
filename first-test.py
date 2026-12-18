@@ -64,3 +64,19 @@ users_wallet = session.scalars(stmt).all()
 
 for user_wallet in users_wallets:
     print(user_wallet.user_id)
+    
+stmt = (
+    select(Customer)
+    .order_by(Customer.id.desc())
+    .limit(5)
+    .options(
+        selectinload(Customer.orders).selectinload(Order.items)
+    )
+)
+
+customers = session.scalars(stmt).all()
+
+for customer in customers:
+    for order in customer.orders:
+        for item in order.items:
+            print(f"Customer {customer.id} | Order {order.id} | Item {item.id}")
