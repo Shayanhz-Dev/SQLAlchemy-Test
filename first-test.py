@@ -13,8 +13,8 @@ class Order(base):
     tracking_code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
     notes: Mapped[str | None] = mapped_column(String(255))
     create_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True, server_default=func.now())
-    )
+        DateTime(timezone=True), server_default=func.now())
+        
 class Wallet(base):
     __tablename__ = "wallet"
     id: Mapped[int] = mapped_column(primary_key=True)
