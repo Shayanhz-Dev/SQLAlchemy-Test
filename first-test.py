@@ -95,3 +95,32 @@ def withdraw(session: Session, user_id: int, amount: Decimal):
     wallet.balance -= amount
     session.commit()
 
+
+def transfer_funds(
+    session: Session, from_user_id: int, to_user_id: int, amount: Decimal
+) -> None:
+    if amount <= 0:
+        raise ValueError("Transfer amount must be positive")
+    if from_user_id == to_user_id:
+        raise ValueError("Cannot transfer to the same wallet")
+
+    stmt = (
+        select(Wallet)
+        .where(Wallet.user_id.in_([from_user_id, to_user_id]))
+        .order_by(Wallet.user_id.asc())  # کلید اصلی جلوگیری از Deadlock!
+        .with_for_update()
+    )
+    wallets = {w.user_id: w for w in session.scalars(stmt).all()}
+
+    if len(wallets) != 2:
+        raise ValueError("One or both wallets not found")
+
+    from_wallet = wallets[from_user_id]
+    to_wallet = wallets[to_user_id]
+
+    if from_wallet.balance < amount:
+        raise ValueError("Insufficient funds")
+
+    from_wallet.balance -= amount
+    to_wallet.balance += amount
+    session.commit()
