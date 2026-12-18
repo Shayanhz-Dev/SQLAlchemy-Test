@@ -24,7 +24,7 @@ class Wallet(base):
     updated_at: Mapped[datetime | None] = mapped_column(
     DateTime(timezone=True), server_default=func.now())
 
-with Session(engine) as Session:
+with Session(engine) as session:
     new_wallet = Wallet(user_id=101, currency="USD")
     session.add(new_wallet)
     session.flush()
