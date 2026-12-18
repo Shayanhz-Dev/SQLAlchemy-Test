@@ -1,7 +1,7 @@
 from decimal import Decimal
 from datetime import datetime
 from sqlalchemy import String, DateTime, func, Numeric
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session, selectinload
 
 class base(DeclarativeBase):
     pass
@@ -46,7 +46,7 @@ def place_order(session: Session, user_id: int, amount: Decimal):
         raise ValueError("Insufficient funds!")
         
     session.commit()
-    
+
 # Select one record
 
 stmt = select(Wallet).where(Wallet.user_id == user_id)
@@ -56,3 +56,11 @@ wallet = session.scalars(stmt).one()
 
 stmt_all = select(Order).where(Order.user_id == user_id)
 order = session.scalars(stmt_all).all()
+
+# Solution N+1 problem with selectinload
+
+stmt = select(Wallet).options(selectinload(Wallet.user_id))
+users_wallet = session.scalars(stmt).all()
+
+for user_wallet in users_wallets:
+    print(user_wallet.user_id)
