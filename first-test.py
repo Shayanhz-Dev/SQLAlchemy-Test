@@ -80,3 +80,18 @@ for customer in customers:
     for order in customer.orders:
         for item in order.items:
             print(f"Customer {customer.id} | Order {order.id} | Item {item.id}")
+
+def withdraw(session: Session, user_id: int, amount: Decimal):
+    stmt = (
+        select(Wallet).
+        where(Wallet.user_id == user_id).
+        with_for_update()
+    )
+    wallet = session.scalars(stmt).one()
+
+    if wallet.balance < amount:
+        raise ValueError("Insufficient funds")
+
+    wallet.balance -= amount
+    session.commit()
+
